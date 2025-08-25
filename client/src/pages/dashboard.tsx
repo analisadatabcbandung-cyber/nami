@@ -3,12 +3,16 @@ import MainDashboard from "@/components/dashboard/main-dashboard";
 import VoicePanel from "@/components/dashboard/voice-panel";
 import AIChat from "@/components/dashboard/ai-chat";
 import SettingsPanel from "@/components/dashboard/settings-panel";
+import CameraPanel from "@/components/dashboard/camera-panel";
+import BluetoothSetup from "@/components/dashboard/bluetooth-setup";
 import { useVehicleData } from "@/hooks/use-vehicle-data";
 
 export default function Dashboard() {
   const [showVoicePanel, setShowVoicePanel] = useState(false);
   const [showAIChat, setShowAIChat] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showCamera, setShowCamera] = useState(false);
+  const [showBluetooth, setShowBluetooth] = useState(false);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
   
   const { data: vehicleData } = useVehicleData();
@@ -48,6 +52,8 @@ export default function Dashboard() {
         onToggleVoice={() => setShowVoicePanel(!showVoicePanel)}
         onToggleAI={() => setShowAIChat(!showAIChat)}
         onToggleSettings={() => setShowSettings(!showSettings)}
+        onToggleCamera={() => setShowCamera(!showCamera)}
+        onToggleBluetooth={() => setShowBluetooth(!showBluetooth)}
       />
       
       {showVoicePanel && (
@@ -60,6 +66,14 @@ export default function Dashboard() {
       
       {showSettings && (
         <SettingsPanel onClose={() => setShowSettings(false)} />
+      )}
+      
+      {showCamera && (
+        <CameraPanel onClose={() => setShowCamera(false)} />
+      )}
+      
+      {showBluetooth && (
+        <BluetoothSetup onClose={() => setShowBluetooth(false)} />
       )}
       
       {showInstallPrompt && (

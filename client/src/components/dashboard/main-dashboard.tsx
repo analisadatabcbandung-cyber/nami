@@ -1,20 +1,24 @@
 import { type VehicleData } from "@shared/schema";
 import SpeedDisplay from "./speed-display";
 import NavigationOverlay from "./navigation-overlay";
-import { Settings, Mic, MessageCircle, Eye } from "lucide-react";
+import { Settings, Mic, MessageCircle, Eye, Camera, Bluetooth } from "lucide-react";
 
 interface MainDashboardProps {
   vehicleData?: VehicleData;
   onToggleVoice: () => void;
   onToggleAI: () => void;
   onToggleSettings: () => void;
+  onToggleCamera: () => void;
+  onToggleBluetooth: () => void;
 }
 
 export default function MainDashboard({ 
   vehicleData, 
   onToggleVoice, 
   onToggleAI, 
-  onToggleSettings 
+  onToggleSettings,
+  onToggleCamera,
+  onToggleBluetooth
 }: MainDashboardProps) {
   const isOverSpeedLimit = vehicleData && vehicleData.speed > vehicleData.speedLimit;
   const borderColor = isOverSpeedLimit ? "border-pilot-orange" : "border-pilot-green";
@@ -83,14 +87,23 @@ export default function MainDashboard({
       
       {/* Control Buttons */}
       <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-20" data-testid="control-buttons">
-        <div className="flex space-x-4">
+        <div className="flex space-x-3">
           {/* Settings Button */}
           <button 
             className="bg-pilot-dark bg-opacity-90 p-3 rounded-full border border-pilot-gray hover:border-pilot-green transition-colors" 
             onClick={onToggleSettings}
             data-testid="button-settings"
           >
-            <Settings className="text-pilot-gray w-6 h-6" />
+            <Settings className="text-pilot-gray w-5 h-5" />
+          </button>
+          
+          {/* Camera Button */}
+          <button 
+            className="bg-pilot-orange p-3 rounded-full hover:bg-opacity-80 transition-colors" 
+            onClick={onToggleCamera}
+            data-testid="button-camera"
+          >
+            <Camera className="text-white w-5 h-5" />
           </button>
           
           {/* Voice Command Button */}
@@ -108,7 +121,16 @@ export default function MainDashboard({
             onClick={onToggleAI}
             data-testid="button-ai-chat"
           >
-            <MessageCircle className="text-white w-6 h-6" />
+            <MessageCircle className="text-white w-5 h-5" />
+          </button>
+          
+          {/* Bluetooth Setup Button */}
+          <button 
+            className="bg-pilot-dark bg-opacity-90 p-3 rounded-full border border-pilot-blue hover:border-pilot-green transition-colors" 
+            onClick={onToggleBluetooth}
+            data-testid="button-bluetooth"
+          >
+            <Bluetooth className="text-pilot-blue w-5 h-5" />
           </button>
         </div>
       </div>
