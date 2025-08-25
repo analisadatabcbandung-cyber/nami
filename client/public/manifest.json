@@ -1,0 +1,26 @@
+{
+  "name": "OpenPilot AI - Advanced Driver Assistance",
+  "short_name": "OpenPilot AI",
+  "description": "Mobile-optimized PWA clone of comma.ai OpenPilot with speech recognition and conversational AI for driving assistance",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1a1a1a",
+  "theme_color": "#00D573",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%2300D573'/><circle cx='96' cy='96' r='48' fill='white' opacity='0.2'/><circle cx='96' cy='96' r='24' fill='white'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%2300D573'/><circle cx='256' cy='256' r='128' fill='white' opacity='0.2'/><circle cx='256' cy='256' r='64' fill='white'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["navigation", "utilities", "productivity"],
+  "lang": "en",
+  "dir": "ltr"
+}
