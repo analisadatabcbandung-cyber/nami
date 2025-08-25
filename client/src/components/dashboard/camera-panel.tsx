@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { X, Camera, CameraOff } from "lucide-react";
+import { X, Camera, CameraOff, RotateCcw } from "lucide-react";
 
 interface CameraPanelProps {
   onClose: () => void;
@@ -9,19 +9,28 @@ export default function CameraPanel({ onClose }: CameraPanelProps) {
   const [isActive, setIsActive] = useState(false);
   const [hasPermission, setHasPermission] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const startCamera = async () => {
     try {
       setError(null);
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { 
-          facingMode: 'environment',
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        } 
-      });
+      
+      // Stop existing stream first
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+      
+      const constraints = {
+        video: {
+          facingMode: facingMode,
+          width: { ideal: 1920, min: 1280 },
+          height: { ideal: 1080, min: 720 }
+        }
+      };
+      
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -29,8 +38,16 @@ export default function CameraPanel({ onClose }: CameraPanelProps) {
         setIsActive(true);
         setHasPermission(true);
       }
-    } catch (err) {
-      setError("Camera access denied or not available");
+    } catch (err: any) {
+      let errorMessage = "Camera access denied or not available";
+      if (err.name === 'NotAllowedError') {
+        errorMessage = "Camera permission denied. Please allow camera access and try again.";
+      } else if (err.name === 'NotFoundError') {
+        errorMessage = "No camera found on this device.";
+      } else if (err.name === 'NotReadableError') {
+        errorMessage = "Camera is in use by another application.";
+      }
+      setError(errorMessage);
       console.error("Camera error:", err);
     }
   };
@@ -46,78 +63,100 @@ export default function CameraPanel({ onClose }: CameraPanelProps) {
     setIsActive(false);
   };
 
+  const switchCamera = () => {
+    setFacingMode(prev => prev === 'user' ? 'environment' : 'user');
+    if (isActive) {
+      stopCamera();
+      setTimeout(() => {
+        startCamera();
+      }, 100);
+    }
+  };
+
   useEffect(() => {
+    // Auto-start camera when component mounts
+    startCamera();
+    
     return () => {
       stopCamera();
     };
   }, []);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50" data-testid="camera-panel">
-      <div className="absolute bottom-0 left-0 right-0 bg-pilot-dark rounded-t-3xl p-6 animate-slide-up">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold">Road Camera</h3>
+    <div className="fixed inset-0 bg-black z-50" data-testid="camera-panel">
+      {/* Full Screen Camera Feed */}
+      {isActive ? (
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="w-full h-full object-cover"
+          data-testid="video-stream"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-pilot-dark">
+          <div className="text-center">
+            <Camera className="w-16 h-16 text-pilot-gray mx-auto mb-4" />
+            <div className="text-pilot-gray text-lg mb-2">Camera View</div>
+            {error && (
+              <div className="text-pilot-red text-sm max-w-md mx-auto mb-4" data-testid="camera-error">
+                {error}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Camera Controls Overlay */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6">
+        <div className="flex items-center justify-between">
+          {/* Close Button */}
           <button 
             onClick={onClose} 
-            className="text-pilot-gray hover:text-white"
+            className="bg-black/50 p-3 rounded-full text-white hover:bg-black/70 transition-colors"
             data-testid="button-close-camera"
           >
             <X className="w-6 h-6" />
           </button>
+
+          {/* Center Controls */}
+          <div className="flex space-x-4">
+            {/* Toggle Camera */}
+            <button 
+              className={`p-4 rounded-full text-white flex items-center justify-center ${
+                isActive ? 'bg-pilot-red' : 'bg-pilot-green'
+              } hover:opacity-80 transition-opacity`} 
+              onClick={isActive ? stopCamera : startCamera}
+              data-testid="button-toggle-camera"
+            >
+              {isActive ? <CameraOff className="w-8 h-8" /> : <Camera className="w-8 h-8" />}
+            </button>
+          </div>
+
+          {/* Switch Camera */}
+          <button 
+            onClick={switchCamera}
+            className="bg-black/50 p-3 rounded-full text-white hover:bg-black/70 transition-colors"
+            data-testid="button-switch-camera"
+          >
+            <RotateCcw className="w-6 h-6" />
+          </button>
         </div>
-        
-        {/* Camera Feed */}
-        <div className="bg-black rounded-xl overflow-hidden mb-4" data-testid="camera-feed">
-          {isActive ? (
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              className="w-full h-48 object-cover"
-              data-testid="video-stream"
-            />
-          ) : (
-            <div className="w-full h-48 flex items-center justify-center bg-pilot-gray bg-opacity-20">
-              <div className="text-center">
-                <Camera className="w-12 h-12 text-pilot-gray mx-auto mb-2" />
-                <div className="text-pilot-gray">Camera is off</div>
-              </div>
+
+        {/* Status Text */}
+        <div className="text-center mt-4">
+          {!isActive && !error && (
+            <div className="text-white/80 text-sm">
+              Tap camera button to start road monitoring
+            </div>
+          )}
+          {isActive && (
+            <div className="text-white/80 text-sm">
+              {facingMode === 'environment' ? 'Rear Camera' : 'Front Camera'} • Road View Active
             </div>
           )}
         </div>
-
-        {error && (
-          <div className="error-state mb-4" data-testid="camera-error">
-            {error}
-          </div>
-        )}
-
-        {/* Camera Controls */}
-        <div className="flex space-x-3">
-          <button 
-            className="flex-1 bg-pilot-gray bg-opacity-20 rounded-xl p-3 text-pilot-gray" 
-            onClick={onClose}
-            data-testid="button-cancel-camera"
-          >
-            Close
-          </button>
-          <button 
-            className={`flex-1 rounded-xl p-3 text-white flex items-center justify-center space-x-2 ${
-              isActive ? 'bg-pilot-red' : 'bg-pilot-green'
-            }`} 
-            onClick={isActive ? stopCamera : startCamera}
-            data-testid="button-toggle-camera"
-          >
-            {isActive ? <CameraOff className="w-5 h-5" /> : <Camera className="w-5 h-5" />}
-            <span>{isActive ? 'Stop Camera' : 'Start Camera'}</span>
-          </button>
-        </div>
-
-        {!hasPermission && !error && (
-          <div className="mt-3 text-sm text-pilot-gray text-center">
-            Click "Start Camera" to enable road monitoring
-          </div>
-        )}
       </div>
     </div>
   );
